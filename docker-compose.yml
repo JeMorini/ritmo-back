@@ -1,0 +1,21 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: ritmo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ritmo
+      POSTGRES_PASSWORD: ritmo
+      POSTGRES_DB: ritmo
+    ports:
+      - "5432:5432"
+    volumes:
+      - ritmo_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ritmo -d ritmo"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  ritmo_pg:
