@@ -7,6 +7,14 @@ import { weekBounds } from '../lib/week'
 
 type Body = Record<string, unknown>
 
+function dayBounds(date = new Date()) {
+  const start = new Date(date)
+  start.setHours(0, 0, 0, 0)
+  const end = new Date(start)
+  end.setDate(start.getDate() + 1)
+  return { start, end }
+}
+
 export async function handleCompletions(
   req: Request,
   path: string,
@@ -24,22 +32,43 @@ export async function handleCompletions(
       .limit(1)
     if (!goal) return json({ error: 'nao-encontrado' }, { status: 404 }, req)
 
-    const { start, end } = weekBounds()
-    const startIso = start.toISOString()
-    const endIso = end.toISOString()
+    const { start: weekStart, end: weekEnd } = weekBounds()
+    const weekStartIso = weekStart.toISOString()
+    const weekEndIso = weekEnd.toISOString()
+    const { start: dayStart, end: dayEnd } = dayBounds()
+    const dayStartIso = dayStart.toISOString()
+    const dayEndIso = dayEnd.toISOString()
+
     const [{ count }] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(completions)
       .where(
         and(
           eq(completions.goalId, goalId),
-          sql`${completions.completedAt} >= ${startIso}::timestamptz`,
-          sql`${completions.completedAt} < ${endIso}::timestamptz`,
+          sql`${completions.completedAt} >= ${weekStartIso}::timestamptz`,
+          sql`${completions.completedAt} < ${weekEndIso}::timestamptz`,
         ),
       )
     const done = Number(count)
+
+    // Figma · já fechada em outro aparelho/aba — prioridade sobre “já marcou hoje”
     if (done >= goal.target) {
-      return json({ error: 'meta-fechada' }, { status: 400 }, req)
+      return json({ error: 'meta-fechada' }, { status: 409 }, req)
+    }
+
+    // 1 marca por dia (evita 2 abas marcando no mesmo dia)
+    const [{ todayCount }] = await db
+      .select({ todayCount: sql<number>`count(*)::int` })
+      .from(completions)
+      .where(
+        and(
+          eq(completions.goalId, goalId),
+          sql`${completions.completedAt} >= ${dayStartIso}::timestamptz`,
+          sql`${completions.completedAt} < ${dayEndIso}::timestamptz`,
+        ),
+      )
+    if (Number(todayCount) > 0) {
+      return json({ error: 'ja-marcada-hoje' }, { status: 409 }, req)
     }
 
     const [created] = await db

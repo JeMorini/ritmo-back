@@ -12,6 +12,7 @@ import {
 } from '../lib/auth'
 import { googleUserFromAccessToken } from '../lib/google'
 import { json, readJson } from '../lib/http'
+import { sendPasswordResetEmail } from '../lib/mail'
 
 type Body = Record<string, unknown>
 
@@ -117,8 +118,18 @@ export async function handleAuth(req: Request, path: string) {
       expiresAt,
     })
 
-    const resetUrl = `${process.env.CORS_ORIGIN ?? 'http://localhost:5173'}/nova-senha?token=${token}`
-    console.log(`[ritmo] reset link for ${email}: ${resetUrl}`)
+    const resetUrl = `${process.env.CORS_ORIGIN ?? 'http://localhost:5173'}/nova-senha?token=${token}&email=${encodeURIComponent(email)}`
+
+    try {
+      await sendPasswordResetEmail(email, resetUrl)
+      console.log(`[ritmo] reset e-mail enviado para ${email}`)
+    } catch (err) {
+      console.error('[ritmo] falha ao enviar reset e-mail', err)
+      // Em dev, mantém o link no console para não travar o fluxo
+      if (process.env.NODE_ENV !== 'production') {
+        console.log(`[ritmo] reset link (fallback): ${resetUrl}`)
+      }
+    }
 
     return json(
       {

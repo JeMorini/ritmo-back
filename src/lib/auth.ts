@@ -55,14 +55,19 @@ export async function userFromAuthHeader(header: string | null) {
   if (!header?.startsWith('Bearer ')) return null
   const token = header.slice(7).trim()
   if (!token) return null
+
+  // JWT inválido/expirado → null (401). Falha de DB propaga → 500 (não desloga no front).
+  let userId: string
   try {
-    const userId = await verifyToken(token)
-    if (!userId) return null
-    const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
-    return user ? publicUser(user) : null
+    const id = await verifyToken(token)
+    if (!id) return null
+    userId = id
   } catch {
     return null
   }
+
+  const [user] = await db.select().from(users).where(eq(users.id, userId)).limit(1)
+  return user ? publicUser(user) : null
 }
 
 export function createResetToken() {
