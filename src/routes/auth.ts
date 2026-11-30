@@ -118,7 +118,12 @@ export async function handleAuth(req: Request, path: string) {
       expiresAt,
     })
 
-    const resetUrl = `${process.env.CORS_ORIGIN ?? 'http://localhost:5173'}/nova-senha?token=${token}&email=${encodeURIComponent(email)}`
+    const frontOrigin = (
+      process.env.CORS_ORIGIN ?? 'http://localhost:5173'
+    )
+      .split(',')[0]!
+      .trim()
+    const resetUrl = `${frontOrigin}/nova-senha?token=${token}&email=${encodeURIComponent(email)}`
 
     try {
       await sendPasswordResetEmail(email, resetUrl)

@@ -39,7 +39,7 @@ export async function handleCompletions(
     const dayStartIso = dayStart.toISOString()
     const dayEndIso = dayEnd.toISOString()
 
-    const [{ count }] = await db
+    const [weekRow] = await db
       .select({ count: sql<number>`count(*)::int` })
       .from(completions)
       .where(
@@ -49,7 +49,7 @@ export async function handleCompletions(
           sql`${completions.completedAt} < ${weekEndIso}::timestamptz`,
         ),
       )
-    const done = Number(count)
+    const done = Number(weekRow?.count ?? 0)
 
     // Figma · já fechada em outro aparelho/aba — prioridade sobre “já marcou hoje”
     if (done >= goal.target) {
@@ -57,7 +57,7 @@ export async function handleCompletions(
     }
 
     // 1 marca por dia (evita 2 abas marcando no mesmo dia)
-    const [{ todayCount }] = await db
+    const [todayRow] = await db
       .select({ todayCount: sql<number>`count(*)::int` })
       .from(completions)
       .where(
@@ -67,7 +67,7 @@ export async function handleCompletions(
           sql`${completions.completedAt} < ${dayEndIso}::timestamptz`,
         ),
       )
-    if (Number(todayCount) > 0) {
+    if (Number(todayRow?.todayCount ?? 0) > 0) {
       return json({ error: 'ja-marcada-hoje' }, { status: 409 }, req)
     }
 

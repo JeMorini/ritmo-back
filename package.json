@@ -1,11 +1,12 @@
 {
   "name": "ritmo-back",
-  "module": "src/index.ts",
+  "module": "src/server.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun --env-file=.env --watch src/index.ts",
-    "start": "bun --env-file=.env src/index.ts",
+    "dev": "bun --env-file=.env --watch src/server.ts",
+    "start": "bun --env-file=.env src/server.ts",
+    "deploy": "bunx vercel deploy --prod",
     "db:up": "docker compose up -d",
     "db:down": "docker compose down",
     "db:generate": "bunx --env-file=.env drizzle-kit generate",

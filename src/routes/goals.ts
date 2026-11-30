@@ -89,7 +89,7 @@ export async function handleGoals(req: Request, path: string, user: AuthUser) {
       const { start, end } = weekBounds()
       const startIso = start.toISOString()
       const endIso = end.toISOString()
-      const [{ count }] = await db
+      const [doneRow] = await db
         .select({ count: sql<number>`count(*)::int` })
         .from(completions)
         .where(
@@ -99,7 +99,7 @@ export async function handleGoals(req: Request, path: string, user: AuthUser) {
             sql`${completions.completedAt} < ${endIso}::timestamptz`,
           ),
         )
-      const done = Number(count)
+      const done = Number(doneRow?.count ?? 0)
       if (target < done) {
         return json({ error: 'quantidade-menor' }, { status: 400 }, req)
       }

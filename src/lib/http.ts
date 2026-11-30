@@ -1,11 +1,20 @@
-const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173'
+function allowedOrigins(): string[] {
+  const raw = process.env.CORS_ORIGIN ?? 'http://localhost:5173'
+  return raw
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
 
 export function corsHeaders(req?: Request) {
-  const origin = req?.headers.get('Origin') ?? corsOrigin
+  const origins = allowedOrigins()
+  const requestOrigin = req?.headers.get('Origin') ?? ''
   const allow =
-    origin === corsOrigin || origin.startsWith('http://localhost:')
-      ? origin
-      : corsOrigin
+    origins.includes(requestOrigin) ||
+    requestOrigin.startsWith('http://localhost:') ||
+    requestOrigin.startsWith('http://127.0.0.1:')
+      ? requestOrigin || origins[0]!
+      : origins[0]!
 
   return {
     'Access-Control-Allow-Origin': allow,
@@ -16,10 +25,11 @@ export function corsHeaders(req?: Request) {
 }
 
 export function json(data: unknown, init: ResponseInit = {}, req?: Request) {
-  const headers = new Headers(init.headers)
+  const headers = new Headers()
   headers.set('Content-Type', 'application/json; charset=utf-8')
   for (const [k, v] of Object.entries(corsHeaders(req))) headers.set(k, v)
-  return new Response(JSON.stringify(data), { ...init, headers })
+  const { headers: _ignored, ...rest } = init
+  return new Response(JSON.stringify(data), { ...rest, headers })
 }
 
 export function noContent(req?: Request) {
