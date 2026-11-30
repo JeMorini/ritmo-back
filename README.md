@@ -22,5 +22,6 @@ SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
 MAIL_FROM=Ritmo <seu@email.com>
-
 ```
+
+Versão final hospedada [https://ritmo-front.vercel.app/](https://ritmo-front.vercel.app/)
