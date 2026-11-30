@@ -1,4 +1,4 @@
-import { handleRequest } from './app'
+import { handleRequest } from './handler'
 
 const port = Number(process.env.PORT ?? 3001)
 
