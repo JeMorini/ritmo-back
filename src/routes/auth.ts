@@ -107,7 +107,6 @@ export async function handleAuth(req: Request, path: string) {
     if (!email) return json({ error: 'dados-invalidos' }, { status: 400 }, req)
 
     const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1)
-    // Always OK to avoid email enumeration
     if (!user) return json({ ok: true }, undefined, req)
 
     const { token, tokenHash } = createResetToken()
@@ -130,7 +129,6 @@ export async function handleAuth(req: Request, path: string) {
       console.log(`[ritmo] reset e-mail enviado para ${email}`)
     } catch (err) {
       console.error('[ritmo] falha ao enviar reset e-mail', err)
-      // Em dev, mantém o link no console para não travar o fluxo
       if (process.env.NODE_ENV !== 'production') {
         console.log(`[ritmo] reset link (fallback): ${resetUrl}`)
       }

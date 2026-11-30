@@ -1,4 +1,3 @@
-/** Semana domingo → sábado (alinhado ao Figma) */
 export function weekBounds(date = new Date()) {
   const start = new Date(date)
   start.setHours(0, 0, 0, 0)

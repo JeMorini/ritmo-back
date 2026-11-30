@@ -5,7 +5,6 @@ import * as schema from './schema'
 const url = process.env.DATABASE_URL
 if (!url) throw new Error('DATABASE_URL is required')
 
-/** Em Vercel (serverless) usa 1 conexão e desliga prepared statements (PgBouncer/Neon). */
 const isServerless = Boolean(process.env.VERCEL)
 
 const client = postgres(url, {

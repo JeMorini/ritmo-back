@@ -56,7 +56,6 @@ export async function userFromAuthHeader(header: string | null) {
   const token = header.slice(7).trim()
   if (!token) return null
 
-  // JWT inválido/expirado → null (401). Falha de DB propaga → 500 (não desloga no front).
   let userId: string
   try {
     const id = await verifyToken(token)

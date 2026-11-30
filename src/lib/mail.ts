@@ -74,7 +74,6 @@ async function sendWithSmtp(to: string, subject: string, text: string, html: str
   await transporter.sendMail({ from, to, subject, text, html })
 }
 
-/** Envia o link de redefinição. Exige RESEND_API_KEY ou SMTP_*. */
 export async function sendPasswordResetEmail(to: string, resetUrl: string) {
   const { subject, text, html } = resetEmailContent(resetUrl)
 

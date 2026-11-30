@@ -5,7 +5,6 @@ import { handleCompletions } from './routes/completions'
 import { handleGoals } from './routes/goals'
 import { getWeekSnapshot } from './services/week'
 
-/** Handler HTTP compartilhado (local + Vercel) */
 export async function handleRequest(req: Request): Promise<Response> {
   const url = new URL(req.url)
   const path = url.pathname

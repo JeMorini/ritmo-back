@@ -51,12 +51,10 @@ export async function handleCompletions(
       )
     const done = Number(weekRow?.count ?? 0)
 
-    // Figma · já fechada em outro aparelho/aba — prioridade sobre “já marcou hoje”
     if (done >= goal.target) {
       return json({ error: 'meta-fechada' }, { status: 409 }, req)
     }
 
-    // 1 marca por dia (evita 2 abas marcando no mesmo dia)
     const [todayRow] = await db
       .select({ todayCount: sql<number>`count(*)::int` })
       .from(completions)
